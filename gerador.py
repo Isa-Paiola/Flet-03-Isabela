@@ -12,7 +12,6 @@ def main(page: ft.Page):
     senha_atual = ""
     is_dark = False
 
-    # ---------- Funções ----------
     def gerar_senha_customizada(e):
         nonlocal senha_atual
         comprimento = int(slider.value)
@@ -39,20 +38,72 @@ def main(page: ft.Page):
 
     def gerar_senha_dificuldade(nivel):
         nonlocal senha_atual
-        if nivel == "baixa":
-            caracteres = string.ascii_lowercase
-            comprimento = 6
-        elif nivel == "media":
-            caracteres = string.ascii_lowercase + string.ascii_uppercase + string.digits
-            comprimento = 10
-        elif nivel == "alta":
-            caracteres = string.ascii_letters + string.digits + string.punctuation
-            comprimento = 16
+        comprimento = int(slider.value)
+        caracteres = ""
+
+        if upper_switch.value:
+            caracteres += string.ascii_uppercase
+        if lower_switch.value:
+            caracteres += string.ascii_lowercase
+        if numbers_switch.value:
+            caracteres += string.digits
+        if symbols_switch.value:
+            caracteres += string.punctuation
+
+        if not caracteres:
+            if nivel == "baixa":
+                caracteres = string.ascii_lowercase
+            elif nivel == "media":
+                caracteres = string.ascii_lowercase + string.ascii_uppercase + string.digits
+            elif nivel == "alta":
+                caracteres = string.ascii_letters + string.digits + string.punctuation
+
+        if caracteres:
+            senha = "".join(random.choice(caracteres) for _ in range(comprimento))
+            senha_output.value = senha
+            senha_atual = senha
+            copiar_btn.visible = True
+            page.update()
+
+    def gerar_pronunciavel(e):
+        nonlocal senha_atual
+        comprimento = int(slider.value)
+        senha = ""
+
+        vogais = "aeiou"
+        consoantes = "bcdfghjklmnpqrstvwxyz"
+
+        for i in range(comprimento):
+            if i % 2 == 0:
+                senha += random.choice(consoantes)
+            else:
+                senha += random.choice(vogais)
+
+        if upper_switch.value:
+            senha = senha.capitalize()
+
+        if numbers_switch.value:
+            senha += str(random.randint(10, 99))
+
+        if symbols_switch.value:
+            senha += random.choice("!@#$%&*")
+
+        senha_output.value = senha
+        senha_atual = senha
+        copiar_btn.visible = True
+        page.update()
+
+    def gerar_hacker(e):
+        nonlocal senha_atual
+        comprimento = 24  # Modo Hacker tem tamanho fixo
+        caracteres = string.ascii_letters + string.digits + string.punctuation
 
         senha = "".join(random.choice(caracteres) for _ in range(comprimento))
         senha_output.value = senha
         senha_atual = senha
         copiar_btn.visible = True
+        text_display.value = "💻 Senha gerada em modo hacker!"
+        text_display.visible = True
         page.update()
 
     def mostrar_senha_copiada(e):
@@ -124,10 +175,16 @@ def main(page: ft.Page):
     preferencias_column = ft.Column(
         [
             ft.Text("PREFERÊNCIAS", size=16, weight="bold"),
-            upper_switch,
-            lower_switch,
-            numbers_switch,
-            symbols_switch
+            ft.Row(
+                [
+                    upper_switch,
+                    lower_switch,
+                    numbers_switch,
+                    symbols_switch
+                ],
+                alignment=ft.MainAxisAlignment.CENTER,
+                spacing=10
+            )
         ],
         spacing=10,
         horizontal_alignment=ft.CrossAxisAlignment.CENTER
@@ -165,6 +222,22 @@ def main(page: ft.Page):
         width=90
     )
 
+    gerar_pronunciavel_btn = ft.ElevatedButton(
+        text="PRONUNCIÁVEL",
+        on_click=gerar_pronunciavel,
+        color=ft.Colors.ON_PRIMARY,
+        bgcolor=ft.Colors.PURPLE,
+        width=140
+    )
+
+    gerar_hacker_btn = ft.ElevatedButton(
+        text="HACKER",
+        on_click=gerar_hacker,
+        color=ft.Colors.ON_PRIMARY,
+        bgcolor=ft.Colors.BLACK,
+        width=140
+    )
+
     # ---------- Layout ----------
     page.add(
         ft.Column(
@@ -177,9 +250,20 @@ def main(page: ft.Page):
                 preferencias_column,
                 gerar_custom_btn,
                 ft.Row(
-                    controls=[gerar_baixa_btn, gerar_media_btn, gerar_alta_btn],
+                    controls=[
+                        gerar_baixa_btn,
+                        gerar_media_btn,
+                        gerar_alta_btn,
+                        gerar_pronunciavel_btn
+                    ],
                     alignment=ft.MainAxisAlignment.CENTER,
                     spacing=10
+                ),
+                ft.Row(
+                    controls=[
+                        gerar_hacker_btn
+                    ],
+                    alignment=ft.MainAxisAlignment.CENTER
                 )
             ],
             alignment=ft.MainAxisAlignment.CENTER,
