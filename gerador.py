@@ -90,7 +90,7 @@ def main(page: ft.Page):
         read_only=True,
         width=280,
         text_align=ft.TextAlign.CENTER,
-        bgcolor=ft.Colors.ON_SURFACE_VARIANT
+        bgcolor=ft.Colors.WHITE
     )
 
     text_display = ft.Text(
